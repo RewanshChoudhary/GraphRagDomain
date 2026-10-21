@@ -16,27 +16,34 @@ def chunk_document_sentence(document: Document, document_id: int) -> list[Chunk]
         Chunk(
             document_id=document_id,
             chunk_index=i,
-            content=sent,
-            token_count=count_tokens(sent),
-        ) for i, sent in enumerate(sentence_groups)
+            content=text,
+            token_count=count_tokens(text),
+            start_sentence=start,
+            end_sentence=end,
+        ) for i, (text, start, end) in enumerate(sentence_groups)
     ]
 
 
-def insert_chunks_sentence(chunk: Chunk, conn,embedding:list[float]):
+def insert_chunks_sentence(chunk: Chunk, conn,embedding:list[float] | None):
     with conn.cursor() as cur:
         cur.execute(
             """
             INSERT INTO chunk (document_id,
                                chunk_index,
                                content,
-                               token_count,embedding)  
-            VALUES (%s, %s, %s, %s, %s) RETURNING id
+                               token_count,
+                               start_sentence,
+                               end_sentence,
+                               embedding)  
+            VALUES (%s, %s, %s, %s, %s, %s, %s) RETURNING id
             """,
             (
                 chunk.document_id,
                 chunk.chunk_index,
                 chunk.content,
                 chunk.token_count,
+                chunk.start_sentence,
+                chunk.end_sentence,
                 embedding
             )
         )

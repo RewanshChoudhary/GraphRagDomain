@@ -46,7 +46,8 @@ class ExtractedRelationship(BaseModel):
     target: str
     type: RelationshipType
     description: str
-    source_chunk_id: str
+    # Shared Postgres chunk id (BIGSERIAL int) per DECISIONS.md §4.
+    source_chunk_id: int
 
 
 class ExtractedClaim(BaseModel):

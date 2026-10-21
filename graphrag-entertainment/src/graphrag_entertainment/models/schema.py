@@ -49,25 +49,24 @@ class EntityType(StrEnum):
 
 
 class Document(BaseModel):
-    """A source document (news article, review, press release, ...) ingested into the pipeline."""
+    """A source document ingested into Postgres (PG owns source text per DECISIONS.md §4)."""
 
-    id: str = Field(default_factory=new_id, description="Primary key of the document")
+    id: int | None = Field(default=None, description="Postgres BIGSERIAL primary key")
     title: str = Field(description="Headline / title of the document")
-    source_url: str = Field(description="Canonical URL where the document was found")
-    publication: str | None = Field(default=None, description="Publication or outlet name (if known)")
-    author: str | None = Field(default=None, description="Author name (if known)")
-    published_date: date | None = Field(default=None, description="Publication date (if known)")
-    raw_text: str = Field(description="Full unprocessed text of the document")
+    content: str = Field(description="Full unprocessed text of the document")
+    metadata: dict[str, Any] = Field(default_factory=dict, description="Source metadata JSONB")
 
 
 class Chunk(BaseModel):
-    """A fixed-size text chunk cut from a :class:`Document` during preprocessing."""
+    """A text chunk cut from a :class:`Document` (PG owns chunks per DECISIONS.md §4)."""
 
-    id: str = Field(default_factory=new_id, description="Primary key of the chunk")
-    document_id: str = Field(description="Foreign key to the parent document")
-    text: str = Field(description="Chunk text content")
+    id: int | None = Field(default=None, description="Postgres BIGSERIAL primary key")
+    document_id: int = Field(description="Foreign key to the parent document (shared with Neo4j)")
+    content: str = Field(description="Chunk text content")
     token_count: int = Field(ge=0, description="Number of tokens in this chunk")
     chunk_index: int = Field(ge=0, description="Zero-based position of the chunk within its document")
+    start_sentence: int | None = Field(default=None, description="Inclusive start sentence offset")
+    end_sentence: int | None = Field(default=None, description="Inclusive end sentence offset")
 
 
 class Entity(BaseModel):

@@ -1,25 +1,22 @@
 [project]
 name = "graphrag-entertainment"
 version = "0.1.0"
-description = "Add your description here"
+description = "GraphRAG pipeline over entertainment reviews: ingestion, embeddings, and knowledge-graph extraction into Postgres + Neo4j."
 readme = "README.md"
 authors = [
     { name = "RewanshChoudhary", email = "rewanshchoudhary57@gmail.com" }
 ]
 requires-python = ">=3.14"
 dependencies = [
-    "dotenv>=0.9.9",
     "fastapi>=0.141.1",
     "langchain>=1.4.0",
     "langchain-google-genai>=4.4.0",
     "langchain-openai>=1.6.7",
     "langgraph>=1.2.11",
     "neo4j>=6.4.0",
-    "numpy>=2.5.3",
-    "pandas>=3.0.5",
-    "pandas-stubs~=3.0.5",
     "pgvector>=0.5.0",
     "psycopg[binary]>=3.3.5",
+    "python-dotenv>=1.2.3",
     "sentence-transformers>=6.0.1",
     "spacy>=3.8.16",
     "uvicorn>=0.52.4",

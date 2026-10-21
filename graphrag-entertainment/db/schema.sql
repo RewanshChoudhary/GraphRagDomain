@@ -32,17 +32,22 @@ CREATE TABLE IF NOT EXISTS chunk (
 CREATE TABLE IF NOT EXISTS entity (
     id TEXT PRIMARY KEY DEFAULT gen_random_uuid()::text,
     name TEXT NOT NULL,
+    -- Canonical entity types per DECISIONS.md §3-§4 (kept expanded set).
     type TEXT NOT NULL CHECK (
         type IN (
             'FILM',
+            'MOVIE',
             'ACTOR',
+            'PERSON',
             'DIRECTOR',
             'WRITER',
             'CHARACTER',
             'GENRE',
             'STUDIO',
             'CRITIC',
-            'PUBLICATION'
+            'PUBLICATION',
+            'CONCEPT',
+            'LOCATION'
         )
     ),
     description TEXT NOT NULL

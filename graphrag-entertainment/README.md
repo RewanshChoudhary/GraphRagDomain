@@ -22,10 +22,10 @@ with `uv sync`. Apply `db/schema.sql` to PostgreSQL before ingesting data.
 | `data/` | Raw input and processed datasets. |
 | `db/` | PostgreSQL schema and migrations. |
 
-There are two graph pipelines under `graph/`: `extraction.py` batches and
-validates model output from PostgreSQL chunks; `neo4j_pipeline.py` extracts
-individual chunks and writes results to Neo4j. The first currently stops
-before database persistence.
+The graph pipeline lives in `graph/neo4j_pipeline.py`: it extracts
+entities, relationships, and claims from PostgreSQL chunks with an LLM and
+projects them into Neo4j (entities and typed edges merge idempotently via
+stable UUIDs; reruns accumulate provenance).
 
 `ingestion/models.py` contains dataclasses shaped for PostgreSQL row handling;
 `models/` contains the Pydantic schemas used for graph extraction and LLM data.

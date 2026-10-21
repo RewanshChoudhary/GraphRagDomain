@@ -1,7 +1,7 @@
 from pydantic import BaseModel
 from langchain_core.prompts import ChatPromptTemplate
 
-from model_interface import llm
+from graphrag_entertainment.model_interface import llm
 
 
 class RAGAnswer(BaseModel):

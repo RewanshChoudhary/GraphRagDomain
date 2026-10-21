@@ -39,14 +39,22 @@ def split_sentences(text: str) -> list[str]:
     ]
 
 
-def group_sentences(sentences: list[str]) -> list[str]:
+def group_sentences(sentences: list[str]) -> list[tuple[str, int, int]]:
+    """Group sentences into chunks, keeping sentence offsets.
 
-    chunks = []
+    Returns list of (chunk_text, start_sentence, end_sentence) where
+    offsets are inclusive indexes into the input ``sentences`` list.
+    Needed for Postgres chunk.start_sentence/end_sentence per
+    DECISIONS.md §4 (PG owns chunk boundaries).
+    """
 
-    current_sentences = []
+    chunks: list[tuple[str, int, int]] = []
+
+    current_sentences: list[str] = []
     current_length = 0
+    current_start = 0
 
-    for sentence in sentences:
+    for idx, sentence in enumerate(sentences):
 
         sentence_length = len(sentence)
 
@@ -72,10 +80,17 @@ def group_sentences(sentences: list[str]) -> list[str]:
             exceeds_sentence_limit
             or exceeds_length_limit
         ):
-            chunks.append(" ".join(current_sentences))
+            chunks.append(
+                (
+                    " ".join(current_sentences),
+                    current_start,
+                    idx - 1,
+                )
+            )
 
             current_sentences = []
             current_length = 0
+            current_start = idx
 
         current_sentences.append(sentence)
 
@@ -85,6 +100,12 @@ def group_sentences(sentences: list[str]) -> list[str]:
         )
 
     if current_sentences:
-        chunks.append(" ".join(current_sentences))
+        chunks.append(
+            (
+                " ".join(current_sentences),
+                current_start,
+                len(sentences) - 1,
+            )
+        )
 
     return chunks
